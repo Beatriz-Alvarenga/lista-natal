@@ -44,6 +44,11 @@ img { max-width: 100%; }
   --orn-yellow: #f2bf2f;
   --orn-cap: #c9a64a;
   --orn-opacity: .42;
+  --cane-red: #d1263b;
+  --cane-white: #ffffff;
+  --cane-dark: #8f1426;
+  --strike-a: rgba(209, 38, 59, .5);
+  --strike-b: rgba(209, 38, 59, .22);
   --font-display: "Caprasimo", "Georgia", serif;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 14px;
@@ -56,7 +61,7 @@ img { max-width: 100%; }
     --tag-line: rgba(244, 230, 204, .10);
     --box-red: #8e1a2d; --box-green: #154f2f; --box-gold: #a07c25;
     --rib-gold: #e0b54e; --rib-red: #c53346; --rib-green: #2f7d52; --surface: #15291c; --line: #2a4434;
-    --overlay: rgba(0, 0, 0, .65); --snow: rgba(255, 255, 255, .55); --orn-opacity: .3;
+    --overlay: rgba(0, 0, 0, .65); --snow: rgba(255, 255, 255, .55); --orn-opacity: .3; --cane-red: #e0384c; --cane-white: #fff4f0; --cane-dark: #6e0f1d; --strike-a: rgba(242, 84, 104, .78); --strike-b: rgba(242, 84, 104, .42);
     color-scheme: dark;
   }
 }
@@ -67,7 +72,7 @@ img { max-width: 100%; }
   --tag-line: rgba(244, 230, 204, .10);
   --box-red: #8e1a2d; --box-green: #154f2f; --box-gold: #a07c25;
   --rib-gold: #e0b54e; --rib-red: #c53346; --rib-green: #2f7d52; --surface: #15291c; --line: #2a4434;
-  --overlay: rgba(0, 0, 0, .65); --snow: rgba(255, 255, 255, .55); --orn-opacity: .3;
+  --overlay: rgba(0, 0, 0, .65); --snow: rgba(255, 255, 255, .55); --orn-opacity: .3; --cane-red: #e0384c; --cane-white: #fff4f0; --cane-dark: #6e0f1d; --strike-a: rgba(242, 84, 104, .78); --strike-b: rgba(242, 84, 104, .42);
   color-scheme: dark;
 }
 
@@ -121,6 +126,7 @@ h1 .star { color: var(--gold); }
   transition: transform .12s ease, background .15s ease;
 }
 .btn:active { transform: translateY(1px); }
+.btn svg { width: 16px; height: 16px; flex: none; }
 .btn:focus-visible, .gift:focus-visible, .icon-btn:focus-visible, .seg label:focus-within, input:focus-visible, select:focus-visible, textarea:focus-visible, .shop:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .btn-primary { background: var(--berry); color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
 .btn-primary:hover { filter: brightness(1.06); }
@@ -195,6 +201,44 @@ h1 .star { color: var(--gold); }
 .add-gift { width: 100%; justify-content: center; background: transparent; color: var(--tag-ink); border: 1.5px solid var(--tag-edge); }
 .add-gift:hover { background: var(--tag-line); }
 
+/* Marcar como comprado: caixinha + risco de bengala doce */
+.check {
+  flex: none; align-self: center; width: 28px; height: 28px; padding: 0;
+  border-radius: 8px; border: 2px solid var(--tag-edge);
+  background: var(--surface); cursor: pointer; display: grid; place-items: center;
+  transition: background .2s ease, border-color .2s ease;
+}
+.check:hover { border-color: var(--cane-red); }
+.check:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.check:disabled { cursor: default; opacity: .6; }
+.check svg { width: 16px; height: 16px; }
+.check path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; }
+.check[aria-checked="true"] {
+  border-color: var(--cane-dark);
+  background: repeating-linear-gradient(-45deg, var(--cane-red) 0 5px, var(--cane-dark) 5px 7px);
+}
+.check[aria-checked="true"] path { stroke-dashoffset: 0; }
+
+.tx { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.gift-row.bought .tx {
+  color: color-mix(in srgb, var(--tag-ink) 85%, transparent);
+  /* linha vermelha translúcida, com listras suaves de bengala: o texto continua legível */
+  background-image: repeating-linear-gradient(-45deg,
+    var(--strike-a) 0 4px,
+    var(--strike-b) 4px 8px);
+  background-repeat: no-repeat;
+  background-size: 100% 4px;
+  background-position: 0 58%;
+}
+.gift-row.bought .kind, .gift-row.bought .sizes { opacity: .55; }
+
+.gift-row.anim .check { animation: check-pop .32s ease-out; }
+.gift-row.anim .check path { animation: check-draw .32s ease-out .08s both; }
+.gift-row.anim.bought .tx { animation: cane-strike .6s cubic-bezier(.6,.05,.3,1) .2s both; }
+@keyframes check-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes check-draw { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+@keyframes cane-strike { from { background-size: 0% 4px; } to { background-size: 100% 4px; } }
+
 /* Estado vazio / carregando */
 .empty { grid-column: 1 / -1; text-align: center; padding: 48px 20px; border: 2px dashed var(--line); border-radius: 20px; color: var(--ink-soft); background: color-mix(in srgb, var(--surface) 50%, transparent); }
 .empty h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; color: var(--ink); margin: 0 0 6px; }
@@ -234,6 +278,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--pine); outline: 
 @media (prefers-reduced-motion: reduce) {
   .box-wrap { transition: none; }
   .orn { animation: none; }
+  .gift-row.anim .check, .gift-row.anim .check path, .gift-row.anim.bought .tx { animation: none; }
+  .check { transition: none; }
   .box-wrap:hover { transform: none; }
   .btn { transition: none; }
 }
@@ -250,7 +296,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pine); outline: 
     <div class="top-text">
       <p class="eyebrow">Natal 2026</p>
       <h1><span class="star" aria-hidden="true">✦</span> Lista de Desejos <span class="star" aria-hidden="true">✦</span></h1>
-      <p class="lede">Cada pessoa tem sua caixa de presente. Coloque o que você gostaria de ganhar, com o link da loja se tiver, e suas medidas quando for roupa ou sapato. Clique em um presente para editar.</p>
+      <p class="lede">Cada pessoa tem sua caixa de presente. Coloque o que você gostaria de ganhar, com o link da loja se tiver, e suas medidas quando for roupa ou sapato. Clique em um presente para editar. Vai comprar algo? Marque a caixinha ao lado: o presente fica riscado para todos, sem mostrar quem comprou.</p>
       <div class="countdown" id="countdown" hidden><b id="days">0</b><span id="days-label">dias até o Natal</span></div>
     </div>
     <button class="btn btn-primary" id="add-person" type="button">
@@ -320,6 +366,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pine); outline: 
   let canWrite = true;
   let gotPeople = false, gotGifts = false;
   let localMode = false;
+  const justToggled = new Set(); // anima só o item que acabou de ser marcado
 
   const KIND_LABEL = { item: "Presente", roupa: "Roupa", sapato: "Sapato" };
   const SIZE_FIELDS = {
@@ -410,7 +457,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pine); outline: 
     const body = [
       el("span", { class: "gift-title" },
         g.kind && g.kind !== "item" ? el("span", { class: "kind" + (g.kind === "sapato" ? " shoe" : ""), text: KIND_LABEL[g.kind] }) : null,
-        el("span", { class: "t", text: g.name })
+        el("span", { class: "t" }, el("span", { class: "tx", text: g.name }))
       ),
       sizeList(g)
     ];
@@ -418,9 +465,34 @@ input:focus, select:focus, textarea:focus { border-color: var(--pine); outline: 
       ? el("button", { class: "gift", type: "button", title: "Editar presente", onclick: () => openGift(person, g) }, body)
       : el("div", { class: "gift", style: "cursor:default" }, body);
     const link = safeUrl(g.link);
-    return el("li", { class: "gift-row" }, main,
+    return el("li", { class: "gift-row" + (g.bought ? " bought" : "") + (justToggled.has(g.id) ? " anim" : "") }, checkBtn(g), main,
       link ? el("a", { class: "shop", href: link, target: "_blank", rel: "noopener noreferrer", title: "Abrir link de compra", "aria-label": "Abrir link de compra de " + g.name }, svg(ICON_LINK)) : null
     );
+  }
+
+  function checkBtn(g) {
+    const b = el("button", {
+      class: "check", type: "button", role: "checkbox",
+      "aria-checked": g.bought ? "true" : "false",
+      "aria-label": (g.bought ? "Desmarcar " : "Marcar ") + g.name + " como comprado",
+      title: g.bought ? "Alguém já comprou. Clique para desmarcar." : "Marcar como comprado",
+      disabled: !canWrite
+    }, svg('<path d="M3.5 8.5l3 3 6-7"/>'));
+    b.addEventListener("click", () => toggleBought(g));
+    return b;
+  }
+
+  async function toggleBought(g) {
+    const val = !g.bought;
+    if (val) { justToggled.add(g.id); setTimeout(() => justToggled.delete(g.id), 1500); }
+    if (localMode) {
+      gifts = gifts.map(x => x.id === g.id ? { ...x, bought: val } : x);
+      render();
+    } else {
+      try { await write(() => db.doc("gifts/" + g.id).update({ bought: val })); }
+      catch { justToggled.delete(g.id); return; }
+    }
+    toast(val ? "Marcado como comprado" : "Marcação removida");
   }
 
   function safeUrl(u) {
@@ -596,7 +668,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pine); outline: 
         );
         const data = {
           personId: person.id, name: n, link: rawLink ? safeUrl(rawLink) : "",
-          kind: state.kind, sizes: keep, createdAt: g?.createdAt || Date.now()
+          kind: state.kind, sizes: keep, createdAt: g?.createdAt || Date.now(), bought: !!g?.bought
         };
         await saveGift(g?.id || null, data);
         closeModal();
